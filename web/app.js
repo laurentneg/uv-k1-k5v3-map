@@ -74,6 +74,7 @@ const link = new K5ViewerLink({
     }
   },
   onReported(pkt) {
+    if (pkt.source !== 1) return;
     renderHistory(map.setReported(pkt));
     setStatus(`Cible ${pkt.label || "?"} reçue`);
   },
@@ -90,21 +91,10 @@ const phone = new PhoneGps({
   onError(err) {
     setStatus(`GPS: ${err.message || err}`);
   },
-  async onFix(fix) {
+  onFix(fix) {
     lastPhoneFix = fix;
     map.setMe(fix.lat, fix.lon, fix.accuracy);
     el.prefetch.disabled = false;
-    if (link.connected) {
-      try {
-        await link.sendGps(fix.latCas, fix.lonCas);
-        setStatus(
-          `GPS → radio (${fix.lat.toFixed(5)}, ${fix.lon.toFixed(5)})`,
-          { log: false }
-        );
-      } catch (err) {
-        setStatus(`Envoi GPS: ${err.message || err}`);
-      }
-    }
   },
 });
 
@@ -131,7 +121,6 @@ el.connect.addEventListener("click", async () => {
   try {
     link.linkMode = el.linkMode.value;
     await link.connect();
-    if (lastPhoneFix) await link.sendGps(lastPhoneFix.latCas, lastPhoneFix.lonCas);
   } catch (err) {
     setStatus(err.message || String(err));
   }

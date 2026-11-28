@@ -8,16 +8,16 @@ utilise `usb-serial-for-android` (CDC ACM).
 
 ## Fonctions
 
-- Inject GPS téléphone → radio (`AA 55 07`, TTL firmware 15 s)
+- Réception des sondes uniquement (`AA 55 08`, source 1) après la touche 6 → marqueur ballon, bulle et trace
 - Keepalive `55 AA 00 00` toutes les 200 ms + **DTR/RTS** (obligatoire pour que la radio émette)
-- Réception des cibles décodées (`AA 55 08`) → marqueurs OSM + **trace ballon** (sondes)
+- GPS du téléphone affiché sur la carte, sans envoi vers la radio
 - Lien **USB-C CDC** ou **câble K** (CH340/CP210x/FTDI/PL2303)
 - UI compacte : carte plein écran, **Journal** pour logs / cibles
 
 ## Prérequis
 
 - Android 8+ (API 26), port USB OTG **data**
-- Firmware Fusion API level 5 + Sonde M20 ≥ 1.6 (ou autre app branchée)
+- Apps overlay `.f4alt` (Sonde M20 1.5, M10 0.7, RS41 0.8, MRZ 0.4), touche 6 pour armer l’USB
 - Fermer UV Studio / tout autre client série
 
 ## Build avec Android Studio
@@ -49,7 +49,7 @@ export PATH="$PATH:$ANDROID_HOME/platform-tools"
    - **USB-C (CDC)** — prise USB du K1 (pratique, parfois bruyant en RF)
    - **Câble K (prog)** — OTG → câble Kenwood/Baofeng CH340/CP210x/FTDI/PL2303 → jack K
 3. Brancher, accepter la permission USB, **Lier**.
-4. Lancer Sonde M20 (ou autre) : marqueurs + traces sur la carte ; détails via **Journal**.
+4. Lancer une app sonde `.f4alt` et armer l’envoi avec la touche **6** (libellé USB) : ballon, bulle et trace ; détails via **Journal**.
 
 Le firmware parle le même protocole K5Viewer (38400) sur USB-C et sur l’UART
 de la prise K. Le câble K évite souvent le bruit S9 du téléphone en OTG USB-C.
@@ -58,9 +58,9 @@ de la prise K. Le câble K évite souvent le bruit S9 du téléphone en OTG USB-
 
 | Fichier | Rôle |
 |---------|------|
-| `K5ViewerProtocol.kt` | Paquets `0x07` / `0x08`, parseur |
+| `K5ViewerProtocol.kt` | Parseur `0x08`, keepalive |
 | `UsbRadioLink.kt` | CDC, permission USB, keepalive |
-| `PhoneGps.kt` | LocationManager + réinject 8 s |
+| `PhoneGps.kt` | LocationManager, marqueur local |
 | `MainActivity.kt` | UI, osmdroid, orchestration |
 
 La PWA web dans le dépôt parent reste utile sur **PC**.

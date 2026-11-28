@@ -1,7 +1,8 @@
 # UV-K1 Map
 
-Outils pour injecter le GPS du téléphone dans le UV-K1 (K5Viewer `0x07`) et
-afficher sur OpenStreetMap les positions décodées (`0x08`).
+Outils pour afficher sur OpenStreetMap les positions sonde reçues du UV-K1
+(`0x08`, touche 6 des apps `.f4alt`). Le GPS du téléphone reste sur la carte
+et n’est plus envoyé à la radio.
 
 ## App Android (recommandé sur téléphone)
 
@@ -24,9 +25,8 @@ python3 -m http.server 8080
 | Direction | Trame |
 |-----------|--------|
 | Host → radio | `55 AA 00 00` keepalive (~200 ms) |
-| Host → radio | `AA 55 07` + lat/lon `int32` LE centi-arcsecondes + XOR |
 | Radio → host | `AA 55 08` + label[12] + lat + lon + alt + source + XOR |
 
-`source` : 1 = sonde, 2 = EPIRB, 3 = APRS, 0 = autre.
-
-Firmware compagnon : `uv-k1-k5v3-firmware-custom` (API level 5).
+La carte n’affiche que `source` 1 (sonde). Les apps overlay `.f4alt` envoient
+cette trame après la touche 6. Le keepalive et DTR restent : `serial_write`
+les exige, et le viewer reprend à la sortie de l’app.

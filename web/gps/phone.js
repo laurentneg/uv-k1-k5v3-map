@@ -48,7 +48,7 @@ export class PhoneGps {
         timeout: 15000,
       }
     );
-    // Re-inject at least every 8 s so the radio's 15 s GPS TTL never expires.
+    // Refresh the local marker. The fix is not sent to the radio.
     this.injectTimer = setInterval(() => {
       if (this.lastFix) this.onFix(this.lastFix);
     }, 8000);

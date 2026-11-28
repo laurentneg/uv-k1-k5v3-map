@@ -27,7 +27,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Keeps GPS injection and USB RX alive while the activity is stopped.
+ * Keeps the phone GPS marker and USB reception alive while the activity is stopped.
  * A foreground notification is required on Android 14+ for background location
  * and for a USB host connection.
  */
@@ -109,8 +109,8 @@ class RadioLinkService : Service() {
         radio.register()
         phoneGps = PhoneGps(
             context = applicationContext,
-            onFix = { lat, lon, accuracy, latCas, lonCas ->
-                onPhoneFix(lat, lon, accuracy, latCas, lonCas)
+            onFix = { lat, lon, accuracy, _, _ ->
+                onPhoneFix(lat, lon, accuracy)
             },
             onStatus = { publishStatus(it) },
         )
@@ -180,30 +180,17 @@ class RadioLinkService : Service() {
         l.onReplayEnd()
     }
 
-    private fun onPhoneFix(
-        lat: Double,
-        lon: Double,
-        accuracy: Float,
-        latCas: Int,
-        lonCas: Int,
-    ) {
+    private fun onPhoneFix(lat: Double, lon: Double, accuracy: Float) {
         if (released) return
         lastPhone = PhoneFix(lat, lon, accuracy)
-        if (radio.isConnected) {
-            radio.sendGps(latCas, lonCas)
-            if (accuracy >= 0f) {
-                publishStatus(
-                    "GPS → radio (${"%.5f".format(lat)}, ${"%.5f".format(lon)})"
-                )
-            }
-        } else if (accuracy >= 0f) {
+        if (!radio.isConnected && accuracy >= 0f) {
             publishStatus("GPS OK — connectez la radio")
         }
         listener?.onPhoneFix(lat, lon, accuracy)
     }
 
     private fun onTarget(pos: K5ViewerProtocol.ReportedPosition) {
-        if (released) return
+        if (released || pos.source != 1) return
         val atMs = System.currentTimeMillis()
         history.addLast(ReceivedTarget(pos, atMs))
         while (history.size > MAX_HISTORY) history.removeFirst()
@@ -222,9 +209,6 @@ class RadioLinkService : Service() {
         if (connected) {
             usbSession = true
             acquireWake()
-            phoneGps.lastFixCas()?.let { (latCas, lonCas) ->
-                radio.sendGps(latCas, lonCas)
-            }
         } else {
             releaseWake()
             usbSession = false
