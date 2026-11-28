@@ -11,8 +11,8 @@ android {
         applicationId = "com.uvk1.map"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = 5
+        versionName = "1.2.0.f4alt"
     }
 
     buildTypes {

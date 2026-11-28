@@ -16,7 +16,7 @@
     <string name="notif_channel_name">Liaison UV-K1</string>
     <string name="notif_channel_desc">GPS et liaison radio pendant que l\'application est en arrière-plan</string>
     <string name="notif_gps_only">GPS actif — radio non liée</string>
-    <string name="notif_linked">Radio liée — envoi du GPS</string>
+    <string name="notif_linked">Radio liée — réception sonde</string>
     <string name="notif_linked_target">Radio liée · %1$s</string>
     <string name="notif_waiting">Liaison radio en cours</string>
     <string name="logs_title">Journal</string>

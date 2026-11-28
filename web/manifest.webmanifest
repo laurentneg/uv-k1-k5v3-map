@@ -1,7 +1,7 @@
 {
-  "name": "UV-K1 Map",
+  "name": "UV-K1 Map 1.2.0.f4alt",
   "short_name": "K1 Map",
-  "description": "Phone GPS to UV-K1 and decoded positions on OpenStreetMap",
+  "description": "Positions sonde du UV-K1 sur OpenStreetMap",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

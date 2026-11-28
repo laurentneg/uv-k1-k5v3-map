@@ -48,7 +48,7 @@ class PhoneGps(
                 locationManager.requestLocationUpdates(p, 2000L, 1f, this, Looper.getMainLooper())
             }
         }
-        // Re-inject often enough for the radio's 15 s TTL
+        // Refresh the local marker. The fix is not sent to the radio.
         val r = object : Runnable {
             override fun run() {
                 val lat = lastLatCas

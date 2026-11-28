@@ -136,7 +136,7 @@ class MainActivity : AppCompatActivity() {
             ensureService(connect = false)
             service?.startGps()
         } else if (!hasFineLocation()) {
-            val msg = "GPS refusé — la carte fonctionne, pas d'inject"
+            val msg = "GPS refusé — la carte fonctionne sans le point téléphone"
             SessionLog.addStatus(msg)
             setStatus(msg)
         }
@@ -301,7 +301,7 @@ class MainActivity : AppCompatActivity() {
         val point = GeoPoint(lat, lon)
         val marker = meMarker ?: Marker(binding.map).also {
             it.title = "Téléphone"
-            it.snippet = "Position GPS du téléphone (injectée vers la radio)"
+            it.snippet = "Position GPS du téléphone"
             it.icon = markerIcon(R.drawable.ic_marker_phone)
             it.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
             it.setOnMarkerClickListener { m, _ ->
